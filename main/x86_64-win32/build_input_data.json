@@ -1,0 +1,13 @@
+{
+  "project_git" : {
+    "sha1" : "7f19f0f381388b26162c28bdfe774d56806034d3aa82eaf9f10a252fbb72030e",
+    "origin" : "https://github.com/DayManPanda/VaultSystem.git",
+    "branch" : "main"
+  },
+  "bob_arguments" : {
+    "sha1" : "6e41e89fcfe6b560631b4387edbe3740c398f73c",
+    "version" : "1.14.2",
+    "timestamp" : "2026-12-11 10:31:38"
+  },
+  "defold_sdk" : "6e41e89fcfe6b560631b4387edbe3740c398f73c"
+}

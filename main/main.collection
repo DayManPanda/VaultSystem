@@ -1,2 +1,14 @@
 name: "Dashboard"
 scale_along_z: 0
+embedded_instances {
+  id: "go"
+  data: "components {\n"
+  "  id: \"Background\"\n"
+  "  component: \"/main/Background.gui\"\n"
+  "}\n"
+  ""
+  position {
+    x: 162.0
+    y: 153.0
+  }
+}
