@@ -1,14 +1,10 @@
-name: "Dashboard"
+name: "Main"
 scale_along_z: 0
 embedded_instances {
-  id: "go"
+  id: "MainGameObject"
   data: "components {\n"
-  "  id: \"Background\"\n"
-  "  component: \"/main/Background.gui\"\n"
+  "  id: \"home\"\n"
+  "  component: \"/main/home.gui\"\n"
   "}\n"
   ""
-  position {
-    x: 162.0
-    y: 153.0
-  }
 }
