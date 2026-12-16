@@ -1,0 +1,7 @@
+## Architecture Overview
+
+1. **Startup & Persistence:** Loads saved JSON stats (`daily`, `weekly`, `monthly`, `all_time`, plus Chrome tab breakdowns) into an in-memory dictionary and checks period keys immediately on launch.
+2. **Event-Driven Focus Tracking:** Uses Windows focus hooks (`SetWinEventHook`) to calculate timestamp deltas (`now - last_focus_time`) when the active window changes, attributing elapsed seconds to the previous window.
+3. **Chrome Tab & Audio Tracking:** Tracks active Google Chrome tabs only when Chrome is focused, and accounts for background audio playback without double-counting active window time.
+4. **Period Reset Logic:** Compares stored period keys (`YYYY-MM-DD`, `YYYY-Www`, `YYYY-MM`) against current local dates on startup, focus changes, and periodic checks—resetting stale buckets cleanly without losing historical data.
+5. **Safe Auto-Save:** Writes the in-memory dictionary to disk every 30–60 seconds, on bucket resets, and on window hide/exit.

@@ -1,0 +1,6 @@
+name: "VaultTracker"
+
+platforms:
+  x86_64-win32:
+    context:
+      libs: ["User32", "Shell32"]
