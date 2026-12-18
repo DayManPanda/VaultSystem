@@ -2,6 +2,22 @@
 
 1. **Startup & Persistence:** Loads saved JSON stats (`daily`, `weekly`, `monthly`, `all_time`, plus Chrome tab breakdowns) into an in-memory dictionary and checks period keys immediately on launch.
 2. **Event-Driven Focus Tracking:** Uses Windows focus hooks (`SetWinEventHook`) to calculate timestamp deltas (`now - last_focus_time`) when the active window changes, attributing elapsed seconds to the previous window.
+
+
+Required
+
+EVENT_SYSTEM_FOREGROUND: fires when the foreground window changes. This is the one that drives the now - last_focus_time calculation.
+
+Recommended
+
+EVENT_SYSTEM_MINIMIZESTART / EVENT_SYSTEM_MINIMIZEEND: when the foreground window is minimized, Windows usually fires a foreground change to the next window, but not always cleanly. Handling these lets you re-check which window is actually in front.
+EVENT_OBJECT_NAMECHANGE: only if you track by window title. It fires when a title changes (a browser tab switching, for example). If you track by exe name, skip it.
+
+Recommended 2
+
+Session lock/unlock: use WTSRegisterSessionNotification and handle WM_WTSSESSION_CHANGE. When the screen locks, stop counting; when it unlocks, restart the timer.
+
+
 3. **Chrome Tab & Audio Tracking:** Tracks active Google Chrome tabs only when Chrome is focused, and accounts for background audio playback without double-counting active window time.
 4. **Period Reset Logic:** Compares stored period keys (`YYYY-MM-DD`, `YYYY-Www`, `YYYY-MM`) against current local dates on startup, focus changes, and periodic checks—resetting stale buckets cleanly without losing historical data.
 5. **Safe Auto-Save:** Writes the in-memory dictionary to disk every 30–60 seconds, on bucket resets, and on window hide/exit.

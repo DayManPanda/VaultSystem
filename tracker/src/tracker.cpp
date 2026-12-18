@@ -103,16 +103,33 @@ static json GetFileInfo() {
 
      
 }
+json FileInfo;
 
-json Stats = GetFileInfo();
+//AdjustingInfo 
+static void AdjustTabInfo(const std::string& HeaderKey,const std::string& NestedKey,int AdjustedValue) {
+    FileInfo[HeaderKey][NestedKey] = AdjustedValue;
+}
 
 
+
+
+
+
+
+
+
+
+//Intilazation and Finilazition 
 static dmExtension::Result AppInitialize(dmExtension::AppParams* params) {
+    //Get file info once load
+    FileInfo = GetFileInfo();
+    
+    
+    //
     return dmExtension::RESULT_OK;
 }
 
 static dmExtension::Result Initialize(dmExtension::Params* params) {
-    dmLogInfo("Stats: %s", Stats.dump().c_str());
     return dmExtension::RESULT_OK;
 }
 
