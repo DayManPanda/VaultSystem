@@ -14,6 +14,7 @@ using json = nlohmann::json;
 //Stats File Location 
 const std::string FilePath = "C:/Users/Sunny/Desktop/App/main/stats.JSON";
 
+
 //Getting file info
 static json GetFileInfo() {
     std::ifstream StatsFile(FilePath);
@@ -123,7 +124,7 @@ static void AdjustTabInfo(const std::string& HeaderKey,const std::string& Nested
 static dmExtension::Result AppInitialize(dmExtension::AppParams* params) {
     //Get file info once load
     FileInfo = GetFileInfo();
-    
+    dmLogInfo("Stats: %s", FileInfo.dump().c_str());
     
     //
     return dmExtension::RESULT_OK;
