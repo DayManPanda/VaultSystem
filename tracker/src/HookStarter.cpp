@@ -1,4 +1,11 @@
+
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <windows.h>
+
+#define LIB_NAME "VaultTracker"
+#include <dmsdk/sdk.h>
+
 #include <thread>
 #include <atomic>
 #include <mutex>
@@ -13,20 +20,31 @@ static std::atomic<bool> Running (false);
 static void EventTrackerFunction() {
     while (Running)
     {
-        /dmLogInfo("heartbeat");
+        dmLogInfo("heartbeat");
         std::this_thread::sleep_for(std::chrono::milliseconds(1000));
     }
     
 }
 
 
-static void StartThread() {
-    if (Running) { // If already running then return 
+static bool StartThread() {
+    if (Running.load(memory_order_acquire)) { // If already running then return 
         return;
     }
 
-    Running = true;
-    WorkerThread = std::thread(EventTrackerFunction); //Connects thread to function
+    if (WorkerThread.joinable()) {
+        WorkerThread.join(); 
+    }
+
+    Running.store(true, std::memory_order_release);
+    try {
+        WorkerThread = std::thread(EventTrackerFunction);
+    }
+    catch (...) {
+        Running.store(false,std::memory_order_release)
+        return false;
+    }
+    return true;
 }
 
 
