@@ -36,19 +36,22 @@ static std::string WideToUFT(const wchar_t* Buffer, DWORD Size) {
         return "Unknown";
     }
 
-    std::transform(FileName.begin(), FileName.end(), FileName.begin(),
-               [](unsigned char c) { return (char)std::tolower(c); });
-
 
     return FileName;
 }
 
-static std::string LastSlash(std::string Path) {
-    std::wstring Path(Buffer,Size);
-    size_t Trimmed = Path.find_last_of(L'\\');
-    std::wstring LastFile = (Trimmed == std::wstring::npos) ? Path : Path.substr(Trimmed + 1);
+static std::string LastSlash(const std::string& Path) {
+    size_t Trimmed = Path.find_last_of('\\');
+    std::string LastFile = (Trimmed == std::string::npos) ? Path : Path.substr(Trimmed + 1);
 
     return LastFile;
+}
+
+static std::string Lower(std::string FileName) {
+    std::transform(FileName.begin(), FileName.end(), FileName.begin(),
+               [](unsigned char c) { return (char)std::tolower(c); });
+
+    return FileName;
 }
 
 static std::string GetWindowTitle(HWND hwnd) {
@@ -62,27 +65,31 @@ static std::string GetWindowTitle(HWND hwnd) {
         return "";
     }
 
-    return WideToUFT(TitleBuffer,TitleGetSuccess);
-}
+    std::string WindowTitle = WideToUFT(TitleBuffer,TitleGetSuccess);
 
-void CALLBACK OnForegroundChanged(HWINEVENTHOOK hook, DWORD event, HWND hwnd,LONG idObject, LONG idChild, DWORD eventThread, DWORD eventTime) {
-    
-    if (hwnd == NULL||idObject != OBJID_WINDOW) {
-        return;
+    if (WindowTitle == "Unknown") {
+        return "";
     }
 
-    //EXE Name
+    size_t Pos = WindowTitle.rfind(" - ");
+    std::string Last = (Pos == std::string::npos) ? "" : WindowTitle.substr(Pos + 3);
+
+    return Last;
+}
+
+static std::string GetFileExeName(HWND hwnd) {
+ //EXE Name
     DWORD ProcessID(0);
     GetWindowThreadProcessId(hwnd, &ProcessID);
 
     if (ProcessID == 0) {
-        return;
+        return "Unknown";
     }
 
     HANDLE ProcessHandle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, ProcessID);
 
     if (ProcessHandle == NULL) {
-        return;
+        return "Unknown";
     }
 
     const DWORD BufferSize = 2048;
@@ -93,16 +100,29 @@ void CALLBACK OnForegroundChanged(HWINEVENTHOOK hook, DWORD event, HWND hwnd,LON
     CloseHandle(ProcessHandle); 
 
     if (!QuerySuccess) {
+        return  "Unknown";
+    }
+
+    return WideToUFT(Buffer,Size);
+}
+
+
+void CALLBACK OnForegroundChanged(HWINEVENTHOOK hook, DWORD event, HWND hwnd,LONG idObject, LONG idChild, DWORD eventThread, DWORD eventTime) {
+    
+    if (hwnd == NULL||idObject != OBJID_WINDOW) {
         return;
     }
 
-    std::string FileName = WideToUFT(Buffer,Size);
+    std::string FileName = GetFileExeName(hwnd);
+
     FileName = LastSlash(FileName);
+    FileName = Lower(FileName);
 
     //Title Name
 
+    std::string TitleWindow = GetWindowTitle(hwnd);
 
-
+    dmLogInfo("Focused: %s", TitleWindow.c_str());
     dmLogInfo("Focused: %s", FileName.c_str());
 
 }
