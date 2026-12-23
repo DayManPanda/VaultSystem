@@ -20,9 +20,7 @@ static std::atomic<bool> Running (false);
 static std::atomic<DWORD> CurrentThreadID(0);
 
 static std::string WideToUFT(const wchar_t* Buffer, DWORD Size) {
-    std::wstring Path(Buffer,Size);
-    size_t Trimmed = Path.find_last_of(L'\\');
-    std::wstring LastFile = (Trimmed == std::wstring::npos) ? Path : Path.substr(Trimmed + 1);
+    std::wstring LastFile(Buffer,Size);
 
     int NeededBytes = WideCharToMultiByte(CP_UTF8,0,LastFile.c_str(),(int) LastFile.size(),nullptr,0,nullptr,nullptr);
 
@@ -45,12 +43,35 @@ static std::string WideToUFT(const wchar_t* Buffer, DWORD Size) {
     return FileName;
 }
 
+static std::string LastSlash(std::string Path) {
+    std::wstring Path(Buffer,Size);
+    size_t Trimmed = Path.find_last_of(L'\\');
+    std::wstring LastFile = (Trimmed == std::wstring::npos) ? Path : Path.substr(Trimmed + 1);
+
+    return LastFile;
+}
+
+static std::string GetWindowTitle(HWND hwnd) {
+    const DWORD TitleBufferSize = 512;
+    DWORD TitleSize = TitleBufferSize;
+    wchar_t TitleBuffer[TitleBufferSize] = {};
+
+    int TitleGetSuccess = GetWindowTextW(hwnd,TitleBuffer,(int)TitleSize);
+    //This return number of strings copied for some reason, so its a int, string stored in buffer
+    if (!TitleGetSuccess) {
+        return "";
+    }
+
+    return WideToUFT(TitleBuffer,TitleGetSuccess);
+}
+
 void CALLBACK OnForegroundChanged(HWINEVENTHOOK hook, DWORD event, HWND hwnd,LONG idObject, LONG idChild, DWORD eventThread, DWORD eventTime) {
     
     if (hwnd == NULL||idObject != OBJID_WINDOW) {
         return;
     }
 
+    //EXE Name
     DWORD ProcessID(0);
     GetWindowThreadProcessId(hwnd, &ProcessID);
 
@@ -76,6 +97,11 @@ void CALLBACK OnForegroundChanged(HWINEVENTHOOK hook, DWORD event, HWND hwnd,LON
     }
 
     std::string FileName = WideToUFT(Buffer,Size);
+    FileName = LastSlash(FileName);
+
+    //Title Name
+
+
 
     dmLogInfo("Focused: %s", FileName.c_str());
 
