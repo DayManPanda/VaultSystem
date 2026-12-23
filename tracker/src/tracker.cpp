@@ -7,7 +7,7 @@
 #include <string>
 #include "json.hpp"
 
-
+#include <tracker/src/HookStarter.cpp>
 
 using json = nlohmann::json;
 
@@ -125,8 +125,7 @@ static dmExtension::Result AppInitialize(dmExtension::AppParams* params) {
     //Get file info once load
     FileInfo = GetFileInfo();
     dmLogInfo("Stats: %s", FileInfo.dump().c_str());
-    
-    //
+    StartThread();
     return dmExtension::RESULT_OK;
 }
 
@@ -135,6 +134,7 @@ static dmExtension::Result Initialize(dmExtension::Params* params) {
 }
 
 static dmExtension::Result AppFinalize(dmExtension::AppParams* params) {
+    StopThread();
     return dmExtension::RESULT_OK;
 }
 
