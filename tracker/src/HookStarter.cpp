@@ -74,7 +74,15 @@ static std::string GetWindowTitle(HWND hwnd) {
     size_t Pos = WindowTitle.rfind(" - ");
     std::string Last = (Pos == std::string::npos) ? "" : WindowTitle.substr(Pos + 3);
 
-    return Last;
+    if (Last == "") {
+        return WindowTitle;
+    }
+    else {
+        return Last;
+    }
+
+    //This may still return blank because when u click the explorer bar, there is no window title
+    //explorer.exe is the file name
 }
 
 static std::string GetFileExeName(HWND hwnd) {
